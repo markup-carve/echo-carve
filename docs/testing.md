@@ -24,7 +24,7 @@ commit and run the examples through the Echo executable:
 
 ```sh
 git clone https://github.com/markup-carve/carve-rs.git engine
-git -C engine checkout d943d36d780f58c44a9b21cdd91e616f2e2c978a
+git -C engine checkout 9c94a72608331979cb4ffff1c620d5b1db95ab08
 CARGO_TARGET_DIR=native/target python3 test_corpus.py engine/spec-conformance/examples.json
 ```
 
