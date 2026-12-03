@@ -12,7 +12,7 @@ name = "carve_ffi"
 crate-type = ["cdylib"]
 
 [dependencies]
-carve = { git = "https://github.com/markup-carve/carve-rs.git", rev = "d84ba1715230edd56b1d4c75e0ab452b9c7927f4", package = "carve-lang", default-features = false }
+carve = { git = "https://github.com/markup-carve/carve-rs.git", rev = "d943d36d780f58c44a9b21cdd91e616f2e2c978a", package = "carve-lang", default-features = false }
 
 [profile.release]
 lto = "thin"
