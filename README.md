@@ -1,22 +1,24 @@
-# Carve for Echo
+# Echo Carve
 
-Carve 0.2 HTML rendering for the [Echo programming language](https://echoc.dev/),
-backed by the unreleased `carve-lang` engine from `carve-rs` through
-a small C ABI. The dependency is pinned to a commit, not a registry release.
+Echo Carve renders [Carve 0.2](https://markup-carve.github.io/carve/) documents as HTML in [Echo](https://echoc.dev/) programs.
 
-The Echo API is `carve::try_to_html` or `carve::to_html`. It uses Carve 0.2
-defaults: raw HTML is escaped and unsafe URL schemes are denied. The binding
-does not expose render options. Malformed UTF-8 source bytes become replacement
-characters, as required by the 0.2 source contract.
+## Install
 
-Build the native bridge first:
+Requires Echo 0.16 or newer, Rust and Cargo, and `clang` for linking. The native bridge uses a pinned Git revision of `carve-lang`.
 
 ```sh
-CARGO_TARGET_DIR=native/target \
-  cargo build --release --locked --manifest-path native/Cargo.toml
+CARGO_TARGET_DIR=native/target cargo build --release --locked --manifest-path native/Cargo.toml
 ```
 
-Then build and run the Echo example. Echo requires `clang` for its final link:
+## Usage
+
+The included example uses the `carve::to_html` API:
+
+```echo
+echo carve::to_html("# Hello\n\n/italic/ and *bold*.");
+```
+
+Build it from the `examples` directory and run it with the native library on the search path:
 
 ```sh
 cd examples
@@ -25,12 +27,15 @@ LD_LIBRARY_PATH=../native/target/release ./render # Linux
 # DYLD_LIBRARY_PATH=../native/target/release ./render # macOS
 ```
 
-Use it from Echo:
+For errors, use `carve::try_to_html`. The default renderer escapes raw HTML and denies unsafe URL schemes. It replaces malformed UTF-8 source bytes with replacement characters. Render options are not exposed by this binding.
 
-```echo
-string $html = carve::to_html($source);
-```
+## Documentation
 
-For the backend choice, API contract, validation, and measurements, see
-[Design](docs/design.md), [Testing](docs/testing.md), and
-[Performance](docs/performance.md).
+- [Carve documentation](https://markup-carve.github.io/carve/)
+- [Design and API](docs/design.md)
+- [Testing](docs/testing.md)
+- [Performance](docs/performance.md)
+
+## License
+
+[MIT](LICENSE)
