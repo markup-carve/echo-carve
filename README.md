@@ -1,5 +1,8 @@
 # Echo Carve
 
+[![CI](https://img.shields.io/github/actions/workflow/status/markup-carve/echo-carve/ci.yml?branch=main&label=CI)](https://github.com/markup-carve/echo-carve/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/markup-carve/echo-carve)](LICENSE)
+
 Echo Carve renders [Carve 0.2](https://markup-carve.github.io/carve/) documents as HTML in [Echo](https://echoc.dev/) programs.
 
 ## Install
