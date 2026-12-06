@@ -35,7 +35,3 @@ For errors, use `carve::try_to_html`. The default renderer escapes raw HTML and 
 - [Design and API](docs/design.md)
 - [Testing](docs/testing.md)
 - [Performance](docs/performance.md)
-
-## License
-
-[MIT](LICENSE)
