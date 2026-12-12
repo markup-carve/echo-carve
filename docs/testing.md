@@ -1,7 +1,6 @@
 # Testing
 
-The 0.2 bridge pins the `carve-lang` crate (library `carve`) from a commit on the `carve-rs` `main`
-branch. Cargo resolves that Git dependency and records it in `native/Cargo.lock`.
+The 0.2 bridge pins the `carve-lang` crate (library `carve`) from the published carve-rs 0.2.1 tag commit. Cargo resolves that Git dependency and records it in `native/Cargo.lock`.
 Build and test the native boundary with four workers:
 
 ```sh
@@ -24,7 +23,7 @@ commit and run the examples through the Echo executable:
 
 ```sh
 git clone https://github.com/markup-carve/carve-rs.git engine
-git -C engine checkout 9c94a72608331979cb4ffff1c620d5b1db95ab08
+git -C engine checkout f231ead0fa9a3c6ee172250cac61075f9f2245b5
 CARGO_TARGET_DIR=native/target python3 test_corpus.py engine/spec-conformance/examples.json
 ```
 

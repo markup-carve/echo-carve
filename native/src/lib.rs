@@ -1,6 +1,6 @@
 //! Minimal C ABI used by the Echo language binding.
 
-use carve::api::{self, Error, Options};
+use carve::api::{self, Error, RenderOptions};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::ptr;
 use std::slice;
@@ -46,7 +46,9 @@ pub unsafe extern "C" fn carve_to_html(
     } else {
         slice::from_raw_parts(input, input_len)
     };
-    match catch_unwind(AssertUnwindSafe(|| api::render(bytes, &Options::default()))) {
+    match catch_unwind(AssertUnwindSafe(|| {
+        api::render(bytes, &RenderOptions::default())
+    })) {
         Ok(Ok(html)) if html.is_empty() => STATUS_OK,
         Ok(Ok(html)) => {
             let mut bytes = html.into_bytes().into_boxed_slice();

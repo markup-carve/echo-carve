@@ -16,7 +16,7 @@ env:
   CARGO_TERM_COLOR: always
   CARGO_BUILD_JOBS: 4
   # Keep this revision in sync with native/Cargo.toml.
-  CARVE_RS_REV: 9c94a72608331979cb4ffff1c620d5b1db95ab08
+  CARVE_RS_REV: f231ead0fa9a3c6ee172250cac61075f9f2245b5
 
 # Every job declares timeout-minutes. Without one GitHub applies a 360-minute
 # default, roughly 900x the median job in this org, so a hung step burns hours
