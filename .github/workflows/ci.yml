@@ -50,6 +50,22 @@ jobs:
       - name: Release build
         run: cargo build --release --locked --manifest-path native/Cargo.toml
 
+  source-archive:
+    name: The source archive holds what the README refers to
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Documentation, examples and corpus runner are included
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/archive"
+          git archive HEAD | tar -xf - -C "$RUNNER_TEMP/archive"
+          cd "$RUNNER_TEMP/archive"
+          ls examples/module.eco test_corpus.py
+          grep -o '](docs/[^)]*)' README.md | sed 's/^](//; s/)$//' | xargs ls
+
   engine-pin:
     name: The pinned carve-rs revision is real
     runs-on: ubuntu-latest
