@@ -28,6 +28,6 @@ CARGO_TARGET_DIR=native/target python3 test_corpus.py engine/spec-conformance/ex
 ```
 
 The runner also checks that malformed UTF-8 bytes render with a replacement
-character. Native unit tests check buffer ownership, the empty input, null
-pointers, and the secure raw HTML default. CI runs these checks for pull
-requests to `main`.
+character and that the command-line example expands an include. Native unit tests
+check buffer ownership, the empty input, null pointers, include confinement, and
+the secure raw HTML default. CI runs these checks for pull requests to `main`.

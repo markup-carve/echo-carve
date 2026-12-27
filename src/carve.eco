@@ -8,6 +8,15 @@ extern {
         ptr<usize> $out_len
     ) : int32;
 
+    function carve_to_html_with_includes as c_to_html_with_includes(
+        ptr<const uint8> $input,
+        usize $input_len,
+        ptr<const uint8> $path,
+        usize $path_len,
+        ptr<ptr<uint8>> $out_data,
+        ptr<usize> $out_len
+    ) : int32;
+
     function carve_html_free as c_html_free(ptr<uint8> $data, usize $len) : void;
 }
 
@@ -39,6 +48,38 @@ public function try_to_html(const string& $source) : result<string, Error>
     }
 
     string $html = str::from($data, $len);
+    c_html_free($data, $len);
+
+    return .ok($html);
+}
+
+/**
+ * Render the source of the Carve file at $path as HTML with its includes expanded.
+ * Include paths resolve against the including file. Only files inside the
+ * directory of $path are read, and any other include stays as written.
+ */
+public function try_to_html_with_includes(const string& $source, const string& $path) : result<string, Error>
+{
+    ptr<uint8> $data = null;
+    usize $len = 0;
+    int32 $status = c_to_html_with_includes(
+        $source->data(),
+        $source->size(),
+        $path->data(),
+        $path->size(),
+        &$data,
+        &$len
+    );
+
+    if ($status != 0) {
+        return .error(Error::from($status));
+    }
+
+    if ($len == 0) {
+        return .ok('');
+    }
+
+    string $html = string::from(string::view($data, $len));
     c_html_free($data, $len);
 
     return .ok($html);

@@ -20,9 +20,10 @@ The public Echo namespace can remain stable if the backend changes later.
 
 ## Boundary
 
-The native library exposes two C functions. One renders Carve source bytes to an
-allocated UTF-8 HTML buffer; the other releases that buffer. Rust catches
-unwinding panics before they cross the C boundary.
+The native library exposes three C functions. Two render Carve source bytes to an
+allocated UTF-8 HTML buffer, without and with include expansion; the third
+releases that buffer. Rust catches unwinding panics before they cross the C
+boundary.
 
 The bridge calls `carve::api::render` with `RenderOptions::default()`. The defaults
 escape raw HTML and deny unsafe URL schemes. The 0.2 API replaces malformed
@@ -37,6 +38,12 @@ The C status codes are 1 for invalid pointers, 2 for rejected source input,
 malformed UTF-8.
 `carve::to_html` is the convenience form and terminates when that result is an
 error.
+
+`carve::to_html` and `carve::try_to_html` read no files and leave includes as
+written. `carve::try_to_html_with_includes` also takes the path of the source
+file. It resolves includes against the including file and reads only files inside
+the directory of that path. A missing, outside, or cyclic include stays as
+written. The command-line example uses this function.
 
 The bridge exposes the HTML result of `render`. It does not expose the separate
 `renderWithDiagnostics` call or configurable render options.

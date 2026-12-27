@@ -8,7 +8,7 @@ string $source = guard std::fs::readfile($args[1]) else {
     die('could not read Carve input');
 }
 
-string $html = guard carve::try_to_html($source) else ($error) {
+string $html = guard carve::try_to_html_with_includes($source, $args[1]) else ($error) {
     die("carve-rs failed with status {$error->value()}");
 }
 std::io::stdout->write($html);
