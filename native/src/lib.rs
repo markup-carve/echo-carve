@@ -69,8 +69,13 @@ pub unsafe extern "C" fn carve_to_html_with_includes(
 
 /// The includes of the file at `path`, confined to its directory.
 fn includes_beside(path: &Path) -> Result<Includes, i32> {
-    // Without this check an empty path would open the working directory.
-    if path.file_name().is_none() || path.as_os_str().as_encoded_bytes().contains(&0) {
+    // Without this check an empty path would open the working directory, and
+    // `file_name` alone reads `docs/` and `docs/.` as a file named `docs`.
+    let text = path.as_os_str().as_encoded_bytes();
+    let last = text
+        .rsplit(|&byte| std::path::is_separator(byte.into()))
+        .next();
+    if matches!(last, None | Some(b"" | b"." | b"..")) || text.contains(&0) || path.is_dir() {
         return Err(STATUS_INPUT_INVALID);
     }
     let parent = path
@@ -293,7 +298,7 @@ mod tests {
 
     #[test]
     fn rejects_paths_that_name_no_file() {
-        for path in ["", "..", "a\0b.crv"] {
+        for path in ["", "..", "docs/", "docs/.", "src", "a\0b.crv"] {
             let mut data = ptr::null_mut();
             let mut len = 0;
             let status = unsafe {
