@@ -26,7 +26,7 @@ environment[library_path_variable] = os.pathsep.join(
 
 examples = [
     example
-    for example in json.loads(examples_path.read_text())["examples"]
+    for example in json.loads(examples_path.read_text(encoding="utf-8"))["examples"]
     if example["kind"] == "render"
     and example["status"] == "verified"
     and example["options"] == {}

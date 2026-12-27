@@ -130,5 +130,9 @@ jobs:
           ref: ${{ env.CARVE_RS_REV }}
           path: engine
 
+      # An ASCII locale shows that the runner does not depend on the host's.
       - name: Render verified default-option examples
+        env:
+          LC_ALL: C
+          PYTHONUTF8: 0
         run: CARGO_TARGET_DIR=native/target python3 test_corpus.py engine/spec-conformance/examples.json

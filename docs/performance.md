@@ -4,7 +4,7 @@ The Echo binding calls `carve::api::render` from the pinned Carve 0.2 Rust
 engine. Each call validates pointer and length arguments, passes source bytes to
 the engine, catches Rust panics, and returns an owned HTML buffer. The Echo
 wrapper copies that buffer into its own string and releases the Rust allocation.
-The renderer uses `Options::default()`, including the secure raw HTML and URL
+The renderer uses `RenderOptions::default()`, including the secure raw HTML and URL
 policy defaults.
 
 The repository includes two benchmark entry points. The Echo program calls the
