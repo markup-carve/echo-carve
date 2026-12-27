@@ -110,7 +110,12 @@ jobs:
       - name: Install the Echo compiler
         run: |
           set -euo pipefail
-          curl -fsSL https://raw.githubusercontent.com/echolang/echo/master/install.sh | bash
+          # The installer downloads the release without retries of its own.
+          for attempt in 1 2 3; do
+            curl -fsSL --connect-timeout 20 https://raw.githubusercontent.com/echolang/echo/master/install.sh | bash && break
+            [ "$attempt" -lt 3 ] || exit 1
+            sleep 10
+          done
           echo "$HOME/.echo/bin" >> "$GITHUB_PATH"
 
       - name: Report the Echo version
