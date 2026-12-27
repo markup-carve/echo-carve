@@ -23,6 +23,15 @@ int32_t carve_to_html(
     size_t *out_len
 );
 
+int32_t carve_to_html_with_includes(
+    const uint8_t *input,
+    size_t input_len,
+    const uint8_t *path,
+    size_t path_len,
+    uint8_t **out_data,
+    size_t *out_len
+);
+
 void carve_html_free(uint8_t *data, size_t len);
 
 #ifdef __cplusplus

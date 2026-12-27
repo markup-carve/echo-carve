@@ -32,6 +32,8 @@ LD_LIBRARY_PATH=../native/target/release ./render # Linux
 
 For errors, use `carve::try_to_html`. The default renderer escapes raw HTML and denies unsafe URL schemes. It replaces malformed UTF-8 source bytes with replacement characters. Render options are not exposed by this binding.
 
+These functions leave includes such as `{{ chapter.crv }}` as written. To expand them, pass the source and the path of its file to `carve::try_to_html_with_includes`, as `examples/cli.eco` does. Only files inside the directory of that path are read.
+
 ## Documentation
 
 - [Carve documentation](https://markup-carve.github.io/carve/)

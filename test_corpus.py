@@ -36,7 +36,10 @@ if not examples:
     sys.exit(f"no verified default-option examples found in {examples_path}")
 
 failures = []
-with tempfile.NamedTemporaryFile() as source:
+# A directory of its own: the example expands includes from the input's directory.
+with tempfile.TemporaryDirectory() as directory, open(
+    Path(directory, "example.crv"), "wb"
+) as source:
     for example in examples:
         source.seek(0)
         source.truncate()
@@ -71,5 +74,18 @@ with tempfile.NamedTemporaryFile() as invalid:
     )
     if rejected.returncode or rejected.stdout != "<p>�</p>".encode():
         sys.exit("Echo binding did not replace malformed UTF-8 source bytes")
+
+with tempfile.TemporaryDirectory() as directory:
+    entry = Path(directory, "included.crv")
+    entry.write_bytes(b"{{ plain.crv }}\n")
+    Path(directory, "plain.crv").write_bytes("x 中 é\n".encode())
+    included = subprocess.run(
+        [executable, entry],
+        capture_output=True,
+        env=environment,
+        check=False,
+    )
+    if included.returncode or included.stdout != "<p>x 中 é</p>".encode():
+        sys.exit("Echo command-line example did not expand an include")
 
 print(f"Carve for Echo passed {len(examples)} verified 0.2 HTML examples")
