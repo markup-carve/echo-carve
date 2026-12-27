@@ -36,7 +36,10 @@ if not examples:
     sys.exit(f"no verified default-option examples found in {examples_path}")
 
 failures = []
-with tempfile.NamedTemporaryFile() as source:
+# A directory of its own: the example expands includes from the input's directory.
+with tempfile.TemporaryDirectory() as directory, open(
+    Path(directory, "example.crv"), "wb"
+) as source:
     for example in examples:
         source.seek(0)
         source.truncate()

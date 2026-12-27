@@ -42,7 +42,8 @@ pub unsafe extern "C" fn carve_to_html(
 /// Include paths resolve against the including file, and only files inside the
 /// directory of `path` are read. An include that cannot be read stays as
 /// written. The status codes and the ownership of `out_data` are those of
-/// [`carve_to_html`]; a directory that cannot be read is status four.
+/// [`carve_to_html`]; a path that names no file is status two, and a
+/// directory that cannot be read is status four.
 ///
 /// # Safety
 ///
@@ -68,6 +69,10 @@ pub unsafe extern "C" fn carve_to_html_with_includes(
 
 /// The includes of the file at `path`, confined to its directory.
 fn includes_beside(path: &Path) -> Result<Includes, i32> {
+    // Without this check an empty path would open the working directory.
+    if path.file_name().is_none() || path.as_os_str().as_encoded_bytes().contains(&0) {
+        return Err(STATUS_INPUT_INVALID);
+    }
     let parent = path
         .parent()
         .filter(|parent| !parent.as_os_str().is_empty())
@@ -77,7 +82,11 @@ fn includes_beside(path: &Path) -> Result<Includes, i32> {
     let mut includes = Includes::new(resolver);
     includes.file = fs::canonicalize(path).ok().and_then(|file| {
         let id = file.strip_prefix(&root).ok()?;
-        Some(id.to_string_lossy().replace('\\', "/"))
+        let parts: Vec<_> = id
+            .components()
+            .map(|part| part.as_os_str().to_string_lossy())
+            .collect();
+        Some(parts.join("/"))
     });
     Ok(includes)
 }
@@ -280,6 +289,37 @@ mod tests {
             html,
             "<p>{{ missing.crv }}</p>\n<p>{{ ../outside.crv }}</p>\n<p>{{ entry.crv }}</p>"
         );
+    }
+
+    #[test]
+    fn rejects_paths_that_name_no_file() {
+        for path in ["", "..", "a\0b.crv"] {
+            let mut data = ptr::null_mut();
+            let mut len = 0;
+            let status = unsafe {
+                carve_to_html_with_includes(
+                    ptr::null(),
+                    0,
+                    path.as_ptr(),
+                    path.len(),
+                    &mut data,
+                    &mut len,
+                )
+            };
+            assert_eq!(status, STATUS_INPUT_INVALID, "{path:?}");
+            assert!(data.is_null());
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_backslash_in_a_file_name_is_not_a_separator() {
+        let dir = include_fixture("backslash");
+        let entry = dir.join("docs/one\\entry.crv");
+        fs::write(&entry, "{{ plain.crv }}\n").unwrap();
+        let (status, html) = render_file(&entry);
+        fs::remove_dir_all(&dir).unwrap();
+        assert_eq!((status, html.as_str()), (STATUS_OK, "<p>x 中 é</p>"));
     }
 
     #[test]
