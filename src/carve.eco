@@ -38,7 +38,7 @@ public function try_to_html(const string& $source) : result<string, Error>
         return .ok('');
     }
 
-    string $html = string::from(string::view($data, $len));
+    string $html = str::from($data, $len);
     c_html_free($data, $len);
 
     return .ok($html);
