@@ -75,7 +75,11 @@ fn includes_beside(path: &Path) -> Result<Includes, i32> {
     let last = text
         .rsplit(|&byte| std::path::is_separator(byte.into()))
         .next();
-    if matches!(last, None | Some(b"" | b"." | b"..")) || text.contains(&0) || path.is_dir() {
+    if path.file_name().is_none()
+        || matches!(last, Some(b"" | b"."))
+        || text.contains(&0)
+        || path.is_dir()
+    {
         return Err(STATUS_INPUT_INVALID);
     }
     let parent = path
